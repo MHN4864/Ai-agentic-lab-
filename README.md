@@ -30,6 +30,9 @@ src/
   features/monitoring/ Workforce health, activity, attention, and insights
   features/analytics/  Typed workforce analytics and demonstration charts
   features/usage-costs/ Usage and cost estimates from execution demo records
+  features/governance/ Typed role, permission, policy, and activity demonstrations
+  features/integrations/ Provider-agnostic catalogue and simulated connection flows
+  features/settings/   Workspace settings, defaults, and demo access state
   lib/                 Shared utilities
 ```
 
@@ -59,8 +62,9 @@ security.
 - Use `ConnectionStatusBadge`, `ExecutionStatusBadge`, and
   `AvailabilityStatusBadge` for their separate status concepts. Status labels
   are always visible in addition to the color indicator.
-- The light theme is active by default. `.dark` semantic tokens are prepared
-  for future use; no theme switcher is included.
+- The light theme is active by default. `.dark` semantic tokens are available,
+  and workspace Appearance settings can switch the current demo session between
+  light, dark, and system themes.
 
 ## Overview dashboard demo data
 
@@ -198,6 +202,65 @@ security.
 - No invitation email, authentication account, permission enforcement,
   persistence, or backend service is implemented.
 
+## Permissions and governance demo
+
+- `/governance` provides an overview, with dedicated role, permission, policy,
+  and audit-style activity views under `/governance/roles`,
+  `/governance/permissions`, `/governance/policies`, and
+  `/governance/audit`.
+- Governance role assignment is separate from member job titles, team
+  membership, and task responsibility. Role assignments, policy creation and
+  edits, status changes, and resulting sample activity updates are held in
+  workspace memory and reset on a full reload.
+- Permission definitions, policies, and activity records are illustrative.
+  They do not grant or restrict application access, evaluate or enforce policy,
+  change agent behavior, or provide complete/tamper-resistant audit coverage.
+- Governance links resolve to existing member, agent, project, task, review,
+  and execution records where available. Missing resource records are shown as
+  unavailable rather than fabricated.
+
+## Integrations demo
+
+- `/integrations` contains illustrative entries for OpenClaw, Hermes,
+  LangChain, LangGraph, Discord, Slack, Microsoft Teams, Jira, Linear, GitHub,
+  and Google Drive. `/integrations/[integrationId]` provides details and a
+  configuration workflow. Catalogue entries do not guarantee compatibility.
+- All entries start as **Not connected · Demo**. Users can configure sample
+  labels, review them, and simulate connect, disconnect, reconfigure, retry,
+  and error states. The directory supports name search and category/status
+  filters, and displays demo health and last-activity state.
+- The mock credential field is a select limited to the literal `DEMO-ONLY`
+  placeholder; its value is discarded and never stored. No API keys, tokens,
+  passwords, external accounts, agents, or services are contacted. Demo
+  connection state and non-sensitive configuration summaries live in workspace
+  memory and reset on reload.
+
+## Workspace settings demo
+
+- `/settings` provides an overview and dedicated routes for General,
+  Workspace Preferences, Members & Access, Agent Defaults, Notifications,
+  Appearance, and Danger Zone.
+- Workspace details use a validated edit/save/cancel/reset flow. Preferences
+  include landing, project/task view, sorting, time display, pagination, and
+  status-description defaults. Appearance applies theme, density, sidebar
+  behavior, and the Overview dashboard layout to the current workspace session.
+- Members & Access reuses existing directory member IDs and supports fictional
+  invitations, separate workspace access roles, search, filters, role changes,
+  and removal from the access overview. It does not replace Governance role
+  definitions, delete shared member records, or enforce authorization.
+- Agent defaults are illustrative preferences for future registrations only.
+  Notification channels and previews are local controls; no notifications are
+  sent. Archive/delete confirmations are simulated and never modify workspace
+  data.
+- Settings state is held in the workspace React provider and resets on reload.
+  There is no backend persistence, authentication, authorization, real image
+  upload, email delivery, agent configuration, or destructive operation.
+
+## Roadmap status
+
+- Step 22 — Workspace Settings is complete.
+- Next: Step 23 — Billing.
+
 ## Development
 
 ```bash
@@ -213,3 +276,5 @@ npm run build
 - Sign-up, organization setup, invitations, sign-in, and password reset are
   frontend demonstrations only. They do not create accounts, save credentials,
   send messages, or create real organizations.
+#   A i - a g e n t i c - l a b -  
+ 

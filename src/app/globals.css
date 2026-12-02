@@ -183,6 +183,16 @@
   --sidebar-ring: oklch(0.52 0.16 255);
 }
 
+html[data-density="compact"] {
+  --spacing: 0.22rem;
+}
+
+@media (min-width: 80rem) {
+  html[data-dashboard-layout="focus"] [data-dashboard-layout-grid] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .dark {
   color-scheme: dark;
   --background: oklch(0.17 0.02 255);

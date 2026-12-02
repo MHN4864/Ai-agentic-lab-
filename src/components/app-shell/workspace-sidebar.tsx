@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { navigationGroups, type NavigationItem } from "@/config/navigation";
+import { useWorkspaceSettings } from "@/features/settings/settings-context";
 
 type WorkspaceSidebarProps = {
   collapsed?: boolean;
@@ -72,6 +73,8 @@ function NavigationLink({
 }
 
 function WorkspaceSwitcher({ collapsed }: { collapsed: boolean }) {
+  const { general } = useWorkspaceSettings();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -90,7 +93,7 @@ function WorkspaceSwitcher({ collapsed }: { collapsed: boolean }) {
             </span>
             <span className={cn("min-w-0 flex-1", collapsed && "sr-only")}>
               <span className="block truncate text-control font-semibold text-foreground">
-                Workspace preview
+                {general.workspaceName}
               </span>
               <span className="block truncate text-metadata text-muted-foreground">
                 Demo only
@@ -105,10 +108,10 @@ function WorkspaceSwitcher({ collapsed }: { collapsed: boolean }) {
       />
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Workspace preview</DropdownMenuLabel>
+          <DropdownMenuLabel>{general.workspaceName}</DropdownMenuLabel>
           <DropdownMenuItem disabled>
             <Building2 aria-hidden="true" />
-            Demo workspace
+            {general.workspaceName}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

@@ -699,7 +699,10 @@ function OverviewDashboard({ dateLabel }: { dateLabel: string }) {
         />
       </section>
 
-      <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div
+        data-dashboard-layout-grid
+        className="mt-4 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3"
+      >
         <AgentHealthCard />
         <AlertsCard />
         <ActiveExecutionsCard />

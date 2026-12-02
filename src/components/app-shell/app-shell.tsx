@@ -27,14 +27,16 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { navigationItems } from "@/config/navigation";
 import { WorkspaceSidebar } from "./workspace-sidebar";
+import { useWorkspaceSettings } from "@/features/settings/settings-context";
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { appearance, updateAppearance } = useWorkspaceSettings();
   const currentItem = navigationItems.find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+  const sidebarCollapsed = appearance.sidebarBehavior === "compact";
 
   useEffect(() => {
     const tabletViewport = window.matchMedia("(min-width: 768px)");
@@ -86,7 +88,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
                 size="icon"
                 className="hidden xl:inline-flex"
                 aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+                onClick={() =>
+                  updateAppearance({
+                    sidebarBehavior: sidebarCollapsed ? "expanded" : "compact",
+                  })
+                }
               >
                 {sidebarCollapsed ? (
                   <PanelLeftOpen aria-hidden="true" />

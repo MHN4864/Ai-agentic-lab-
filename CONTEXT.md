@@ -4,13 +4,16 @@
 
 ## Current State / Resume Here
 
-- Steps 01–19 are complete in the project history.
-- **Next: STEP 20 — PERMISSIONS & GOVERNANCE.**
+- Steps 01–22 are complete in the project history.
+- **Next: STEP 23 — BILLING.**
 - The current product is a frontend demonstration built with Next.js App Router, React, TypeScript, and Tailwind CSS. Most domain data is illustrative and client-side; there is no product backend or real agent runtime.
-- The latest Step 18 work added the `/usage` Usage & Costs dashboard, typed usage records derived from existing execution telemetry, global filters, cost/token charts, sortable breakdowns, execution links, and README documentation. Fresh validation for Step 18: TypeScript, ESLint, production build, and browser checks for filters, search, sorting, execution navigation, and responsive overflow passed.
-- Step 19 added `/members`, `/members/[memberId]`, and `/teams` with detail, create, and edit routes; shared in-memory directory state; member/task/review relationship updates; project-owner synchronization; and demo-only membership management. Fresh validation: TypeScript, ESLint, production build, browser workflows, and responsive overflow checks passed.
+- Step 18 added `/usage` with typed usage records derived from execution telemetry, filters, charts, breakdowns, execution links, and README documentation. Its TypeScript, ESLint, production build, and browser checks were reported passing.
+- Step 19 added `/members`, `/members/[memberId]`, and `/teams` with details, create/edit routes, shared in-memory directory state, relationship updates, and demo-only membership management. Its TypeScript, ESLint, production build, browser workflows, and responsive checks were reported passing.
+- Step 20 adds `/governance` with illustrative role assignment, permission definitions, editable policy records, and searchable/filterable sample activity. Fresh verification: TypeScript, ESLint, production build, role/policy/audit browser workflows, search plus category/actor/resource filters, empty and unknown-record states, and page-level overflow checks across 390px, 768px, and 1440px viewports passed.
+- Step 21 adds `/integrations` and `/integrations/[integrationId]` with an illustrative catalogue, typed in-memory state, demo-only configuration, and simulated connect, disconnect, reconfigure, retry, and error workflows. Fresh verification: TypeScript, ESLint, production build, browser search/filter/validation and complete connection lifecycle checks, unknown/empty states, and workflow/page overflow at 390px, 768px, and 1440px passed.
+- Step 22 adds `/settings` and dedicated General, Workspace Preferences, Members & Access, Agent Defaults, Notifications, Appearance, and Danger Zone routes. Settings use typed in-memory workspace state, reuse the shared member directory, and apply theme, density, workspace name, sidebar, and Overview dashboard layout preferences in the current session. Invitations, role updates, removal from the access overview, notification preferences, agent defaults, and destructive confirmations are simulations only; no authorization, email, persistence, agent changes, archive, or deletion occurs. Fresh verification: TypeScript, ESLint, production build, browser workflows for all sections, and responsive checks at 390px, 768px, and 1440px passed.
 - Workspace root: `C:\Users\hamza\Desktop\Ai Agentic lab`.
-- The environment reports that this workspace is not a Git repository, so the current branch and Git status are unavailable. Do not initialize Git, push, merge, or change branches unless explicitly requested.
+- This workspace is a Git repository. Preserve any pre-existing working-tree changes; do not commit, push, merge, or change branches unless explicitly requested.
 - For any new task, inspect the current repository first. If implementation is requested, implement only the requested numbered step and preserve approved functionality.
 
 ## Product Vision
@@ -61,7 +64,7 @@ Assignment designates ownership; it is not acceptance or execution. Execution co
 | UI | React 19.3, TypeScript 5, Tailwind CSS 4.3 |
 | Components | Shared shadcn-style primitives backed by Base UI |
 | Icons | Lucide React |
-| Styling | Semantic CSS tokens in `src/app/globals.css`, light theme by default, dark tokens prepared |
+| Styling | Semantic CSS tokens in `src/app/globals.css`, light theme by default, with demo light/dark/system appearance settings |
 | Package manager | `pnpm-lock.yaml` is present; prior commands used `corepack pnpm` |
 
 Recharts is installed for the workforce analytics charts. React Hook Form, Zod, and TanStack Query are not installed. Avoid adding dependencies unless a requested feature genuinely requires them.
@@ -81,11 +84,18 @@ Recharts is installed for the workforce analytics charts. React Hook Form, Zod, 
 - `/usage`.
 - `/members`, `/members/new`, `/members/[memberId]`, and `/members/[memberId]/edit`.
 - `/teams`, `/teams/new`, `/teams/[teamId]`, and `/teams/[teamId]/edit`.
+- `/governance`, `/governance/roles`, `/governance/roles/[roleId]`,
+  `/governance/permissions`, `/governance/policies`, policy create/edit/detail
+  routes, and `/governance/audit`.
+- `/integrations` and `/integrations/[integrationId]`.
+- `/settings` with dedicated `/settings/general`, `/settings/preferences`,
+  `/settings/access`, `/settings/agent-defaults`, `/settings/notifications`,
+  `/settings/appearance`, and `/settings/danger-zone` routes.
 - `/` redirects to the workspace Overview.
 
 ### Feature and shared-code layout
 
-- `src/features/<feature>/`: product-specific types, demo data, contexts, and UI. Current feature folders include `agent-onboarding`, `agents`, `analytics`, `executions`, `members`, `monitoring`, `overview`, `projects`, `reviews`, `tasks`, `teams`, and `usage-costs`.
+- `src/features/<feature>/`: product-specific types, demo data, contexts, and UI. Current feature folders include `agent-onboarding`, `agents`, `analytics`, `executions`, `governance`, `integrations`, `members`, `monitoring`, `overview`, `projects`, `reviews`, `settings`, `tasks`, `teams`, and `usage-costs`.
 - `src/components/app-shell/` and `src/components/layout/`: application shell, navigation, page containers, and headers.
 - `src/components/ui/`: reusable form, card, badge, table, alert, and other UI primitives.
 - `src/config/navigation.ts`: typed workspace navigation.
@@ -97,21 +107,22 @@ Use the existing semantic theme classes, typography utilities, spacing, responsi
 
 - Keep demo data out of presentation components and use existing typed records/datasets wherever possible.
 - Use IDs to relate agents, tasks, projects, executions, reviews, and members. Do not create duplicate entities when extending a feature.
-- Workspace layout nests `ProjectsProvider > WorkforceDirectoryProvider > TasksProvider > ReviewsProvider > AppShell`. These React contexts hold project, member, team, task, assignment, review, and decision changes in memory across client-side workspace navigation.
+- Workspace layout nests `ProjectsProvider > WorkforceDirectoryProvider > GovernanceProvider > TasksProvider > ReviewsProvider > IntegrationProvider > SettingsProvider > AppShell`. These React contexts hold project, member, team, task, assignment, review, decision, governance, integration, and settings demo changes in memory across client-side workspace navigation.
+- `SettingsProvider` reuses `WorkforceDirectoryProvider` for its access overview. Settings and membership-access demo changes persist only during client-side navigation; a full reload resets them.
 - In-memory changes are not persisted to a database or browser storage; a full reload resets them to seed data. Agent, execution, monitoring, and many other feature datasets are static demonstrations.
 - `src/features/members/demo-data.ts` preserves existing member IDs derived from project owners and work-item assignees, and supplies illustrative directory fields and statuses. Team records derive from existing project team labels; project/task relationships continue to reference the existing records.
 - Member/team forms update shared in-memory state. Renaming a member synchronizes existing project owner labels; renaming a team preserves old and new project-label associations. Invitation status does not send email or create accounts.
 - Feature-local demo models may not all be one live shared store. Check actual types and references before treating older sample values as canonical.
 - Missing telemetry should remain “Not reported” or “Unavailable”; never fabricate zero or healthy states.
 
-## Implementation Progress — Steps 01–19
+## Implementation Progress — Steps 01–22
 
 All rows are **completed / approved** according to the project’s step sequence. Verification notes below are historical reports, not a fresh audit performed while writing this document. The saved checkpoints do not contain equally complete test details for every step.
 
 | Step | Implementation and boundaries | Verification reported |
 |---|---|---|
 | 01 — Project Foundation | Next.js App Router, TypeScript, Tailwind baseline, and project configuration. | Build, TypeScript, and lint passed in the initial setup report. |
-| 02 — Design System | Light-first semantic theme tokens and reusable UI primitives; dark-mode tokens prepared without a theme switcher. | Build, TypeScript, and lint were reported passing during foundation/design work. |
+| 02 — Design System | Light-first semantic theme tokens and reusable UI primitives; the Settings module later added a demo theme switcher using the prepared dark tokens. | Build, TypeScript, and lint were reported passing during foundation/design work. |
 | 03 — Application Shell & Navigation | Grouped workspace navigation, shared shell, public/workspace layouts, menu previews, and Overview redirect. | Browser route checks and shell interactions, plus build/TypeScript/lint, were reported passing. |
 | 04 — Responsive Layout Refinement | Mobile drawer below 768px, compact tablet navigation from 768px, desktop navigation from 1280px. | Responsive checks at 1440×900, 1024×768, 768×1024, and 390×844, plus TypeScript/build, were reported. |
 | 05 — Authentication & Organization Onboarding | Demonstration sign-in/sign-up, password reset, organization setup, and optional invitations. No real accounts or messages. | Browser flow, optional paths, validation, responsive behavior, and empty storage checks; TypeScript, lint, and build were reported passing. |
@@ -129,6 +140,9 @@ All rows are **completed / approved** according to the project’s step sequence
 | 17 — Workforce Analytics | `/analytics`, derived execution and task metrics, global filters, previous-period comparison where supported, agent performance table, charts with accessible table alternatives, and data-backed reliability/bottleneck insights. | TypeScript, ESLint, production build, and browser checks for execution-status/project/custom-range filters, sorting, no page-level mobile overflow, and no client errors passed in the current task. |
 | 18 — Usage & Costs | `/usage`, typed execution-level usage records, sample-relative filters, derived token/cost/request KPIs, trend charts, agent/project/model breakdowns, cost insights, and searchable linked execution records. Missing telemetry remains unavailable. | TypeScript, ESLint, production build, and browser checks for filters, search, sorting, execution-detail navigation, and desktop/tablet/mobile page overflow passed in the current task. |
 | 19 — Members & Teams | `/members` and `/teams` registries, profiles, create/edit flows, shared in-memory identities and teams, derived workload/activity summaries, stable task/review references, and team membership management. Invitations, statuses, and edits remain demo-only. | TypeScript, ESLint, production build, member/team create/edit and association browser flows, filtering/empty states, owner relationship synchronization, and page-level overflow at mobile, tablet, and desktop sizes passed in the current task. |
+| 20 — Permissions & Governance | `/governance` overview, illustrative organizational roles with demo assignment/reassignment, categorized permission matrix, policy registry/detail/create/edit/status workflows, and searchable/filterable sample governance activity. No authorization, policy enforcement, or security audit logging. | Fresh TypeScript, ESLint, production build, browser role reassignment and role-filter tests, policy create/edit/status tests, audit search/category/actor/resource filters, empty and unknown-record states, and eight route checks at 390px, 768px, and 1440px with no page-level horizontal overflow passed. |
+| 21 — Integrations Management | `/integrations` catalogue and `/integrations/[integrationId]` details with categories, capabilities, configuration schemas, searchable/filterable demo status, and simulated configuration, confirmation, connect, disconnect, reconfigure, retry, and error states. Every integration starts disconnected; credentials and external services are never used. | Fresh TypeScript, ESLint, production build, browser search/category/status filters, validation and mock-credential rejection, simulated error/retry, connect/disconnect/reconnect, empty/unknown states, and no page-level overflow for directory/detail/configuration/review at 390px, 768px, and 1440px passed. |
+| 22 — Workspace Settings | `/settings` overview with dedicated General, Workspace Preferences, Members & Access, Agent Defaults, Notifications, Appearance, and Danger Zone routes. Settings are typed and held in workspace memory; the access view reuses existing member IDs and keeps workspace access roles distinct from Governance definitions. Theme, density, sidebar, and workspace name reflect in the current shell. Invitations, role changes, notifications, defaults, and typed archive/delete confirmation are demos only. | Fresh TypeScript, ESLint, production build, browser checks for edit/save/cancel/reset, access search/filter/invite/role change/removal and cancellation, agent defaults, notification toggles/reset/empty preview, theme/density/sidebar changes, and danger-zone cancellation/confirmation; all seven sections and existing module routes checked at 390px, 768px, and 1440px with no page-level horizontal overflow. |
 
 ## Current Roadmap
 
@@ -136,10 +150,7 @@ This is the agreed approximate order. Adjust only intentionally and document the
 
 | Next | Planned step | Scope |
 |---|---|---|
-| **20** | **Permissions & Governance** | Role permissions, governance controls, and policies. |
-| 21 | Integrations | External platform integrations. |
-| 22 | Settings | Organization and platform configuration. |
-| 23 | Billing | Subscription and billing experience. |
+| **23** | **Billing** | Subscription and billing experience. |
 | 24 | Platform Refinement | UX consistency and missing workflow integration. |
 | 25 | QA & Production Readiness | Quality assurance, security/backend readiness assessment, and launch preparation. |
 
@@ -160,7 +171,7 @@ This is the agreed approximate order. Adjust only intentionally and document the
 - Workforce analytics derives metrics from the available demonstration records. Time windows are sample-relative, task history is incomplete, and current task/review workload is a snapshot; unavailable comparisons are not fabricated.
 - Usage values are derived from existing execution token and estimated-cost fields and recorded model-response events. Costs are illustrative estimates only; missing values are excluded from totals and averages, with no live pricing or billing connection.
 - File attachments are placeholders, not uploads. Review responsibility and permission labels are not authorization enforcement.
-- Governance, Integrations, and Settings remain navigation placeholders; Billing remains roadmap work.
+- Governance provides illustrative roles, permission definitions, policies, and sample activity only; none are authorization, policy enforcement, or complete audit logging. Integrations provides a simulated catalogue and local demo connection workflows only; it does not connect to external services or guarantee compatibility. Settings changes are held in memory and reset on reload; member invitations, role changes, notification preferences, future-agent defaults, and archive/delete workflows are illustrative only. No settings are persisted, no authorization is enforced, no notifications are sent, no agent defaults affect existing agents, and no workspace data is archived or deleted. Billing remains roadmap work.
 - Passing frontend checks does not make the application production-ready. Backend tenancy isolation, authentication, authorization, integrations, persistence, real observability, privacy, and security still require deliberate implementation and review.
 
 ## Collaboration Workflow
