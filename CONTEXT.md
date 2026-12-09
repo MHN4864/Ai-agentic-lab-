@@ -12,7 +12,7 @@
 - No authentication, business schema or repositories, RLS, connector registration, protocol behavior, agent management, task dispatch, queue, or background business jobs were implemented.
 - **Step 04 — PostgreSQL Infrastructure & Database Migration Foundation is complete.** Added PostgreSQL 16 local Compose configuration with persistent volume and a separate non-superuser application role; a reusable `pg` pool/query/transaction package; validated database configuration; explicit sequential transactional migration tracking/status/validation; development-only seed runner; and database-aware API readiness. No business schema or seed data was added. The PostgreSQL integration test requires a separate `DATABASE_TEST_URL` database ending in `_test`/`test`.
 - Verification passed: backend/root lint and typechecks, backend builds, 18 tests passed and the live PostgreSQL integration test was skipped because Docker/PostgreSQL are unavailable in this environment, API `/health` returned 200 while `/ready` returned 503 with PostgreSQL offline, migration validation reported no migration files, and the existing Next.js production build passed.
-- **Current backend step:** Step 06 quality gates are implemented. Hosted verification and project-owner approval are pending before Step 07.
+- **Current backend step:** Step 07 foundation verification is documented and pending project-owner approval before Step 08.
 - The previous frontend roadmap item, Step 23 — Billing, remains future product work and should not be started before backend M0 sequencing is reviewed.
 - The current product is a frontend demonstration built with Next.js App Router, React, TypeScript, and Tailwind CSS. Most domain data is illustrative and client-side; there is no product backend or real agent runtime.
 - Step 18 added `/usage` with typed usage records derived from execution telemetry, filters, charts, breakdowns, execution links, and README documentation. Its TypeScript, ESLint, production build, and browser checks were reported passing.
@@ -214,10 +214,20 @@ Step 06 adds GitHub Actions quality gates for pull requests and pushes to `main`
 
 The aggregate backend test command includes shared and Connector Protocol contract suites. PostgreSQL integration tests require `DATABASE_TEST_URL` to identify a `_test` or `test` database through `backend:test:ci`; this prevents CI from silently skipping database coverage.
 
-The backend check builds workspace packages before the root typecheck, which includes tests that import generated package output. Hosted workflow execution remains pending a GitHub Actions run. No Step 07 work or repository settings changes are included.
+The backend check builds workspace packages before the root typecheck, which generates Next.js route types and checks tests that import generated package output. [GitHub Actions passed](https://github.com/MHN4864/Ai-agentic-lab-/actions/runs/48400745003) on commit `01d8529` with Node 22.19.0.
 
 ### Step 06 local verification
 
 Local quality gates passed: frozen pnpm install, frontend and backend lint, frontend and backend typechecks, CI database preflight, aggregate backend tests with live PostgreSQL, and the Next.js production build. The aggregate backend suite reported 38 passed tests with no skips.
 
-A negative test confirmed that `DATABASE_TEST_URL` pointing to `agent_workforce_local` fails the CI preflight. Hosted GitHub Actions execution remains unverified until an independent workflow run is available.
+A negative test confirmed that `DATABASE_TEST_URL` pointing to `agent_workforce_local` fails the CI preflight.
+
+## Step 07 — Foundation Verification
+
+Step 07 verification was executed against commit `01d8529b09a1bca0cccff6b80b3de2bfd284728c` and documented in `docs/operations/STEP_07_FOUNDATION_VERIFICATION.md`.
+
+The local foundation checks passed: frozen pnpm installation, frontend and backend lint, backend and root typechecks, aggregate backend tests, dedicated contract tests, live PostgreSQL integration, Next.js production build, API health/readiness behavior, gateway WebSocket connection handling, and worker startup/health/shutdown behavior.
+
+The aggregate backend suite passed 38 tests with zero skips. The application role was verified as non-superuser and non-BYPASSRLS. No SQL business migrations exist, and migration validation/status/application report no pending work.
+
+The local runtime checks used Node 26.14.0. The hosted run on the same commit verified the pinned Node 22.19.0 quality gates, including the live PostgreSQL integration suite. The Step 07 report is ready for owner approval. OpenClaw runtime verification belongs to Step 08.
