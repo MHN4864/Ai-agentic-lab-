@@ -1,0 +1,5 @@
+# Keep POSIX shell scripts executable and LF-terminated for Linux containers.
+*.sh text eol=lf
+
+# SQL migrations and initialization scripts are text with LF line endings.
+*.sql text eol=lf

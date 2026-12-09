@@ -12,7 +12,7 @@
 - No authentication, business schema or repositories, RLS, connector registration, protocol behavior, agent management, task dispatch, queue, or background business jobs were implemented.
 - **Step 04 — PostgreSQL Infrastructure & Database Migration Foundation is complete.** Added PostgreSQL 16 local Compose configuration with persistent volume and a separate non-superuser application role; a reusable `pg` pool/query/transaction package; validated database configuration; explicit sequential transactional migration tracking/status/validation; development-only seed runner; and database-aware API readiness. No business schema or seed data was added. The PostgreSQL integration test requires a separate `DATABASE_TEST_URL` database ending in `_test`/`test`.
 - Verification passed: backend/root lint and typechecks, backend builds, 18 tests passed and the live PostgreSQL integration test was skipped because Docker/PostgreSQL are unavailable in this environment, API `/health` returned 200 while `/ready` returned 503 with PostgreSQL offline, migration validation reported no migration files, and the existing Next.js production build passed.
-- **Next implementation step:** wait for Step 04 review. Step 05 must not begin without authorization.
+- **Current backend step:** Step 06 quality gates are implemented. Hosted verification and project-owner approval are pending before Step 07.
 - The previous frontend roadmap item, Step 23 — Billing, remains future product work and should not be started before backend M0 sequencing is reviewed.
 - The current product is a frontend demonstration built with Next.js App Router, React, TypeScript, and Tailwind CSS. Most domain data is illustrative and client-side; there is no product backend or real agent runtime.
 - Step 18 added `/usage` with typed usage records derived from execution telemetry, filters, charts, breakdowns, execution links, and README documentation. Its TypeScript, ESLint, production build, and browser checks were reported passing.
@@ -192,13 +192,32 @@ This is the agreed approximate order. Adjust only intentionally and document the
 6. Run the relevant TypeScript, lint, build, and responsive checks. Report what actually ran and distinguish historical reports from fresh verification.
 7. Do not commit, push, merge, or change branches unless explicitly requested. Finish with a concise implementation summary and verification results.
 
-## Common Commands
+## Step 05 — Shared Domain Models, Validation & Connector Protocol Contracts
 
-The project has `dev`, `lint`, `build`, and `start` package scripts. No dedicated automated test script is currently defined.
+Step 05 implementation establishes framework-independent Zod domain contracts, shared API/event/telemetry/audit contracts and the version 1 SaaS Connector Protocol. It does not implement database tables, repositories, authentication, authorization, RLS, WebSocket handlers, task dispatch, queues or OpenClaw integration behavior.
 
-```powershell
-corepack pnpm dev
-corepack pnpm lint
-corepack pnpm exec tsc --noEmit
-corepack pnpm build
-```
+Important boundaries:
+
+- `@agent-workforce/shared` is framework-independent and browser-compatible.
+- `@agent-workforce/connector-protocol` owns only our platform protocol; it does not depend on OpenClaw or server implementations.
+- `@agent-workforce/openclaw-adapter` remains a placeholder for deferred native OpenClaw integration.
+- OpenClaw protocol findings are preliminary diagnostic evidence, not verified runtime behavior.
+- External identifiers are opaque and scoped; they are never used as platform primary UUID identifiers.
+- Missing usage telemetry remains unavailable; explicit zero remains a reported value.
+- No `001_init.sql` business migration exists. Only the PostgreSQL initialization shell script exists in `db/init`; no business schema migration was created.
+
+The core contract test suites use the repository's Node.js built-in test runner. The independent Step 05 review verified all 19 contract tests and the documented direction and authentication requirements for all 38 protocol messages.
+
+## Step 06 — CI & Quality Gates
+
+Step 06 adds GitHub Actions quality gates for pull requests and pushes to `main`. The workflow uses Node.js 22.19.0, pnpm 12.21.0 through Corepack, frozen-lockfile installation, PostgreSQL 16, frontend/backend lint and typechecks, backend aggregate tests, and the Next.js production build.
+
+The aggregate backend test command includes shared and Connector Protocol contract suites. PostgreSQL integration tests require `DATABASE_TEST_URL` to identify a `_test` or `test` database through `backend:test:ci`; this prevents CI from silently skipping database coverage.
+
+The backend check builds workspace packages before the root typecheck, which includes tests that import generated package output. Hosted workflow execution remains pending a GitHub Actions run. No Step 07 work or repository settings changes are included.
+
+### Step 06 local verification
+
+Local quality gates passed: frozen pnpm install, frontend and backend lint, frontend and backend typechecks, CI database preflight, aggregate backend tests with live PostgreSQL, and the Next.js production build. The aggregate backend suite reported 38 passed tests with no skips.
+
+A negative test confirmed that `DATABASE_TEST_URL` pointing to `agent_workforce_local` fails the CI preflight. Hosted GitHub Actions execution remains unverified until an independent workflow run is available.
