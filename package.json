@@ -2,11 +2,36 @@
   "name": "agent-workforce",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "backend:dev:api": "corepack pnpm --filter @agent-workforce/api dev",
+    "backend:dev:gateway": "corepack pnpm --filter @agent-workforce/gateway dev",
+    "backend:dev:worker": "corepack pnpm --filter @agent-workforce/worker dev",
+    "backend:start:api": "corepack pnpm --filter @agent-workforce/api start",
+    "backend:start:gateway": "corepack pnpm --filter @agent-workforce/gateway start",
+    "backend:start:worker": "corepack pnpm --filter @agent-workforce/worker start",
+    "backend:typecheck": "corepack pnpm --filter @agent-workforce/shared --filter @agent-workforce/config --filter @agent-workforce/db --filter @agent-workforce/connector-protocol --filter @agent-workforce/openclaw-adapter build && corepack pnpm --filter @agent-workforce/api --filter @agent-workforce/gateway --filter @agent-workforce/worker --filter @agent-workforce/shared --filter @agent-workforce/config --filter @agent-workforce/db --filter @agent-workforce/connector-protocol --filter @agent-workforce/openclaw-adapter typecheck",
+    "backend:build": "corepack pnpm --filter @agent-workforce/api... --filter @agent-workforce/gateway... --filter @agent-workforce/worker... build",
+    "backend:lint": "eslint apps packages",
+    "backend:test": "corepack pnpm backend:build && node --env-file-if-exists=.env --experimental-strip-types --test apps/api/test/*.test.ts apps/gateway/test/*.test.ts apps/worker/test/*.test.ts packages/db/test/*.test.ts",
+    "backend:test:api": "node --experimental-strip-types --test apps/api/test/*.test.ts",
+    "backend:test:gateway": "node --experimental-strip-types --test apps/gateway/test/*.test.ts",
+    "backend:test:worker": "node --experimental-strip-types --test apps/worker/test/*.test.ts",
+    "db:migrate": "corepack pnpm --filter @agent-workforce/db... build && corepack pnpm --filter @agent-workforce/db migrate",
+    "db:migration:status": "corepack pnpm --filter @agent-workforce/db... build && corepack pnpm --filter @agent-workforce/db migration:status",
+    "db:migration:validate": "corepack pnpm --filter @agent-workforce/db... build && corepack pnpm --filter @agent-workforce/db migration:validate",
+    "db:seed": "corepack pnpm --filter @agent-workforce/db... build && corepack pnpm --filter @agent-workforce/db seed",
+    "workspace:build": "corepack pnpm -r --if-present build",
+    "workspace:lint": "corepack pnpm -r --if-present lint",
+    "workspace:typecheck": "corepack pnpm -r --if-present typecheck"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

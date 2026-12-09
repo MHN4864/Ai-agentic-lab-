@@ -1,2 +1,10 @@
+packages:
+  - "."
+  - "apps/*"
+  - "packages/*"
+
 minimumReleaseAgeExclude:
   - lucide-react@1.75.0
+
+onlyBuiltDependencies:
+  - esbuild

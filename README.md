@@ -263,10 +263,53 @@ security.
 
 ## Development
 
+### Backend application foundations
+
+The API, gateway, and worker are independent infrastructure packages:
+
 ```bash
-npm run dev
-npm run lint
-npm run build
+corepack pnpm backend:dev:api
+corepack pnpm backend:dev:gateway
+corepack pnpm backend:dev:worker
+```
+
+Use `backend:typecheck`, `backend:lint`, `backend:build`, and `backend:test`
+for workspace verification. API readiness checks PostgreSQL when configured;
+it does not implement authentication or business endpoints. The Gateway accepts
+WebSocket connections but does not authenticate connectors or implement
+protocol/agent functionality.
+
+### Local PostgreSQL development
+
+Copy `.env.example` to `.env` and replace its local-only passwords before
+starting the database:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d postgres
+docker compose ps
+docker compose logs -f postgres
+docker compose exec postgres sh -c 'psql -U "$APP_DATABASE_USER" -d "$POSTGRES_DB"'
+corepack pnpm db:migration:validate
+corepack pnpm db:migrate
+corepack pnpm db:migration:status
+```
+
+Stop PostgreSQL while retaining local data with `docker compose down`. To reset
+the local database, run `docker compose down -v` and then start it again. **This
+deletes the local PostgreSQL volume and all data in it.** The API readiness
+endpoint checks PostgreSQL; `/health` remains process-only. The Gateway and
+Worker do not connect to the database.
+
+Database integration tests use a separate database whose name ends in `_test`
+or `test`, supplied as `DATABASE_TEST_URL`. They do not use or clear the
+development database. Without this variable, those integration tests are
+reported as skipped.
+
+```bash
+corepack pnpm dev
+corepack pnpm lint
+corepack pnpm build
 ```
 
 ## Authentication and onboarding demo
@@ -276,5 +319,3 @@ npm run build
 - Sign-up, organization setup, invitations, sign-in, and password reset are
   frontend demonstrations only. They do not create accounts, save credentials,
   send messages, or create real organizations.
-#   A i - a g e n t i c - l a b -  
- 

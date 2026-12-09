@@ -1,0 +1,24 @@
+{
+  "name": "@agent-workforce/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "migrate": "node --env-file-if-exists=../../.env dist/migrate-cli.js up ../../db/migrations",
+    "migration:status": "node --env-file-if-exists=../../.env dist/migrate-cli.js status ../../db/migrations",
+    "migration:validate": "node --env-file-if-exists=../../.env dist/migrate-cli.js validate ../../db/migrations",
+    "seed": "node --env-file-if-exists=../../.env dist/seed-cli.js"
+  },
+  "dependencies": {
+    "@agent-workforce/shared": "workspace:*",
+    "@agent-workforce/config": "workspace:*",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.5"
+  }
+}
