@@ -17,7 +17,7 @@ The workflow runs:
 1. Frontend lint: `pnpm lint`.
 2. Backend lint: `pnpm backend:lint`.
 3. Backend package build and typecheck: `pnpm backend:typecheck`.
-4. Root workspace typecheck: `pnpm typecheck`. The root check includes tests that import the generated backend package output.
+4. Root workspace typecheck: `pnpm typecheck`. This generates Next.js route types before running TypeScript. The root check also includes tests that import generated backend package output.
 5. Backend build and aggregate test suite: `pnpm backend:test:ci`.
 6. Frontend production build: `pnpm build`.
 
