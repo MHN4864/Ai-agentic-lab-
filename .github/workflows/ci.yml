@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, typecheck, build, and test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: agent_workforce_local
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d agent_workforce_local"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_TEST_URL: postgresql://postgres:ci-postgres-password@127.0.0.1:5432/agent_workforce_test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+
+      - name: Set up Corepack and pnpm
+        run: |
+          npm install --global corepack@0.37.0
+          corepack enable
+          pnpm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create dedicated test database
+        env:
+          PGPASSWORD: ci-postgres-password
+        run: |
+          if ! psql -h 127.0.0.1 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='agent_workforce_test'" | grep -q 1; then
+            psql -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE agent_workforce_test"
+          fi
+
+      - name: Frontend lint
+        run: pnpm lint
+
+      - name: Backend lint
+        run: pnpm backend:lint
+
+      - name: Backend typecheck
+        run: pnpm backend:typecheck
+
+      - name: Root workspace typecheck
+        run: pnpm typecheck
+
+      - name: Backend build and tests
+        run: pnpm backend:test:ci
+
+      - name: Frontend production build
+        run: pnpm build

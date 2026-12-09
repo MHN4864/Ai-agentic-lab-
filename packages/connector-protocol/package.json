@@ -7,9 +7,11 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "corepack pnpm build && node --experimental-strip-types --test test/*.test.ts"
   },
   "dependencies": {
-    "@agent-workforce/shared": "workspace:*"
+    "@agent-workforce/shared": "workspace:*",
+    "zod": "^4.6.7"
   }
 }
