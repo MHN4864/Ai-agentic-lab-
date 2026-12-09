@@ -41,11 +41,11 @@ jobs:
         with:
           node-version: 22.19.0
 
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Activate pnpm
-        run: corepack prepare pnpm@12.21.0 --activate
+      - name: Set up Corepack and pnpm
+        run: |
+          npm install --global corepack@0.37.0
+          corepack enable
+          pnpm --version
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

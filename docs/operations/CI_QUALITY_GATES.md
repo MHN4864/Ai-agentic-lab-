@@ -7,7 +7,7 @@ The CI workflow at `.github/workflows/ci.yml` runs on pull requests and pushes t
 It uses:
 
 - Node.js `22.19.0` from `.nvmrc`.
-- pnpm `12.21.0` from `package.json` and Corepack.
+- pnpm `12.21.0` from `package.json`, activated through Corepack `0.37.0`.
 - `pnpm install --frozen-lockfile`.
 - PostgreSQL 16 Alpine as an ephemeral CI service.
 - `agent_workforce_test` as the dedicated integration-test database.
@@ -41,8 +41,9 @@ The dedicated `pnpm contracts:test` command rebuilds and runs both Step 05 contr
 From the repository root:
 
 ```powershell
+npm install --global corepack@0.37.0
 corepack enable
-corepack prepare pnpm@12.21.0 --activate
+pnpm --version
 pnpm install --frozen-lockfile
 
 pnpm lint
